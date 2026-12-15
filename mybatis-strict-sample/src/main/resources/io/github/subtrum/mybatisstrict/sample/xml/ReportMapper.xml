@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.subtrum.mybatisstrict.sample.xml.ReportMapper">
+ <select id="selectReport" resultType="io.github.subtrum.mybatisstrict.sample.projection.UserSummaryRow">
+  SELECT display_name AS user_name,status FROM strict_user WHERE status=#{status} ORDER BY id DESC
+ </select>
+</mapper>

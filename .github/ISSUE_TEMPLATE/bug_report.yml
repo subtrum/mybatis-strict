@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug or contract violation in MyBatis Strict
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clearly describe what went wrong and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction
+      description: Share the entity, mapper, wrapper/XML, and exception stack trace.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: MyBatis Strict version, JDK version, Spring Boot version (if used), MyBatis version, and database (MySQL / PostgreSQL / H2).
+      placeholder: "e.g. mybatis-strict 0.1.0, JDK 21, Spring Boot 4.2.0, MySQL 8.4"
+    validations:
+      required: true

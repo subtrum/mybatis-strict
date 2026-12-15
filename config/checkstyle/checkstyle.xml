@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <module name="TreeWalker">
+    <!-- Enforce AGENTS.md: Do not use Java ternary operators (? :) -->
+    <module name="AvoidInlineConditionals"/>
+    <!-- Enforce AGENTS.md: Use explicit imports, never wildcard imports -->
+    <module name="AvoidStarImport"/>
+    <module name="RedundantImport"/>
+    <module name="UnusedImports"/>
+    <!-- Enforce AGENTS.md: Always use braces for if/else/for/while/do bodies -->
+    <module name="NeedBraces"/>
+  </module>
+</module>

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.target.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - name: boot4-jdk21
+            java: "21"
+            args: ""
+          - name: boot3-jdk21
+            java: "21"
+            args: "-Pboot3-tests"
+          - name: boot4-jdk17
+            java: "17"
+            args: "-Dspotless.skip=true"
+          - name: boot3-jdk17
+            java: "17"
+            args: "-Pboot3-tests -Dspotless.skip=true"
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: keel_test
+          MYSQL_USER: keel_test
+          MYSQL_PASSWORD: test_password
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u keel_test -ptest_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: keel_test
+          POSTGRES_USER: keel_test
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd="pg_isready -h 127.0.0.1 -U keel_test -d keel_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK ${{ matrix.target.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.target.java }}
+          cache: maven
+
+      - name: Verify build, style guardrails, and contract tests
+        env:
+          KEEL_MYSQL_PASSWORD: test_password
+          KEEL_POSTGRES_PASSWORD: test_password
+        run: mvn -B -ntp ${{ matrix.target.args }} verify
+
+      - name: Verify source and Javadoc jars for all published modules
+        if: matrix.target.name == 'boot4-jdk21'
+        run: mvn -B -ntp compile source:jar-no-fork javadoc:jar -Dmaven.javadoc.failOnWarnings=true -pl mybatis-strict-annotation,mybatis-strict-core,mybatis-strict-spring,mybatis-strict-spring-boot-autoconfigure,mybatis-strict-spring-boot3-starter,mybatis-strict-spring-boot4-starter

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.github.subtrum</groupId>
+    <artifactId>mybatis-strict</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>mybatis-strict-spring</artifactId>
+  <name>MyBatis Strict Spring</name>
+  <description>Spring JDBC local transaction guard and registration support for MyBatis Strict.</description>
+  <properties>
+    <java.module.name>io.github.subtrum.mybatisstrict.spring</java.module.name>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot3.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.subtrum</groupId>
+      <artifactId>mybatis-strict-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.github.subtrum</groupId>
+    <artifactId>mybatis-strict</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>mybatis-strict-spring-boot4-starter</artifactId>
+  <name>MyBatis Strict Spring Boot 4 Starter</name>
+  <description>Spring Boot 4.2.x starter for MyBatis Strict.</description>
+  <properties>
+    <java.module.name>io.github.subtrum.mybatisstrict.spring.boot4.starter</java.module.name>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot4.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.subtrum</groupId>
+      <artifactId>mybatis-strict-spring-boot-autoconfigure</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.subtrum</groupId>
+      <artifactId>mybatis-strict-spring</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.mybatis</groupId>
+      <artifactId>mybatis</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.mybatis.spring.boot</groupId>
+      <artifactId>mybatis-spring-boot-starter</artifactId>
+      <version>${mybatis-spring-boot4.version}</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,12 @@
+# Require core maintainer review on public API, SPI, build, and normative contracts
+/pom.xml @subtrum
+/AGENTS.md @subtrum
+/docs/contract.md @subtrum
+/mybatis-strict-bom/ @subtrum
+/mybatis-strict-annotation/ @subtrum
+/mybatis-strict-core/src/main/java/io/github/subtrum/mybatisstrict/StrictMybatis.java @subtrum
+/mybatis-strict-core/src/main/java/io/github/subtrum/mybatisstrict/mapper/ @subtrum
+/mybatis-strict-core/src/main/java/io/github/subtrum/mybatisstrict/page/ @subtrum
+/mybatis-strict-core/src/main/java/io/github/subtrum/mybatisstrict/spi/ @subtrum
+/mybatis-strict-core/src/main/java/io/github/subtrum/mybatisstrict/wrapper/ @subtrum
+/.github/ @subtrum

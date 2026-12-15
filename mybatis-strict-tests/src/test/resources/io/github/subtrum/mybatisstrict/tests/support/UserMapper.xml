@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.subtrum.mybatisstrict.tests.support.UserMapper">
+ <select id="xmlPage" resultType="io.github.subtrum.mybatisstrict.tests.support.UserSummaryRow">SELECT display_name AS user_name,status FROM strict_user WHERE status=#{status} ORDER BY id DESC</select>
+ <select id="grouped" resultType="io.github.subtrum.mybatisstrict.tests.support.StatusCountRow">SELECT status,COUNT(*) AS n FROM strict_user GROUP BY status HAVING COUNT(*) &gt; 0 ORDER BY status</select>
+ <select id="distinctPage" resultType="io.github.subtrum.mybatisstrict.tests.support.UserSummaryRow">SELECT DISTINCT display_name AS user_name,status FROM strict_user ORDER BY display_name</select>
+ <select id="manualPage" resultType="io.github.subtrum.mybatisstrict.tests.support.UserSummaryRow">SELECT display_name AS user_name,status FROM strict_user WHERE status=#{status} ORDER BY id DESC LIMIT #{pageRequest.pageSize} OFFSET #{pageRequest.offset}</select>
+ <select id="xmlCount" resultType="long">SELECT COUNT(*) FROM strict_user WHERE status=#{status}</select>
+ <update id="xmlUpdate">UPDATE strict_user SET status=2 WHERE id=#{id}</update>
+ <select id="dynamicPage" resultType="io.github.subtrum.mybatisstrict.tests.support.UserSummaryRow">
+ SELECT display_name AS user_name,status FROM strict_user WHERE display_name IN
+ <foreach collection="names" item="name" open="(" separator="," close=")">#{name}</foreach> ORDER BY id DESC
+ </select>
+ <select id="joined" resultType="io.github.subtrum.mybatisstrict.tests.support.UserSummaryRow">
+ SELECT u.display_name AS user_name,u.status FROM strict_user u JOIN strict_order o ON o.note=u.display_name ORDER BY u.id DESC,o.id DESC
+ </select>
+</mapper>

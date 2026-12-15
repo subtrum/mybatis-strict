@@ -1,0 +1,10 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: ${STRICT_JDBC_URL:jdbc:mysql://127.0.0.1:13306/keel_test?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${STRICT_JDBC_USER:keel_test}
+    password: ${STRICT_JDBC_PASSWORD:${KEEL_MYSQL_PASSWORD:}}
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true

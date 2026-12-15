@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest a new capability or contract enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What real-world problem or safety gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: How should the API or contract behave? Please note any trade-offs with docs/contract.md.
+    validations:
+      required: true
