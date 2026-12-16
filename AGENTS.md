@@ -19,4 +19,4 @@ Whenever any public behavior, annotation rule, error/warning code, SPI method, o
 2. `docs/error-codes.md` (if error/warning codes or trigger rules change)
 3. `docs/architecture.md` (if module/package layering changes)
 4. `llms.txt` and `skills/mybatis-strict/SKILL.md` (AI consumer guides)
-5. `README.md` and `README.zh-CN.md`
+5. `README.md` and `README.en.md`

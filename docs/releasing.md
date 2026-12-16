@@ -25,7 +25,7 @@ Configure the following secrets in GitHub repository settings before running the
 
 ## Pre-Release Checklist
 
-1. **Update versions across all POMs** to a non-`SNAPSHOT` release version (for example `0.1.0`) and update `CHANGELOG.md` and `README.md` / `README.zh-CN.md` version snippets as appropriate.
+1. **Update versions across all POMs** to a non-`SNAPSHOT` release version (for example `0.1.0`) and update `CHANGELOG.md` and `README.md` / `README.en.md` version snippets as appropriate.
 2. **Verify style, architecture, and zero-warning SDK Javadoc locally** (JDK 21+):
    ```sh
    mvn spotless:check validate

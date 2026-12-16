@@ -1,72 +1,72 @@
 # MyBatis Strict
 
-English | [简体中文](README.zh-CN.md) | [Documentation](https://subtrum.github.io/en/mybatis-strict/) | [Contract](docs/contract.md)
+简体中文 | [English](README.en.md) | [官方文档](https://subtrum.github.io/mybatis-strict/) | [完整契约](docs/contract.md)
 
-`mybatis-strict` is a MyBatis 3.6 extension built for single-table CRUD and end-to-end strict validation. The name comes from JavaScript's `'use strict'`. Unlike mainstream persistence frameworks that chase maximum flexibility and kitchen-sink feature sets, `mybatis-strict` is deliberately minimal, opinionated, and **small by design**.
+`mybatis-strict` 是一款基于 MyBatis 3.6 扩展的 ORM 增强框架，面向单表操作提供代码级增删改查与全流程严格校验。它的命名灵感来自 JavaScript 的 `'use strict'`。与市面上追求大而全、高自由度的同类框架不同，它刻意做得更内敛、更严格，走**小而美**的路线。
 
-It distills years of database engineering habits along with the kind of SQL guardrails enforced by platforms like Alibaba Cloud DMS. Risks that used to surface only in code review, DBA approval, or production incidents get pushed as far left as possible: instead of relying on developer discipline, the framework enforces the baseline for you.
+它结合了多年开发经验中积累的数据库操作规范，并参考阿里云 DMS 等数据管控平台对提交 SQL 的约束，把原本靠人工评审、上线审核甚至线上故障才暴露的风险层层前移，用框架约束替代人工自觉。
 
-For AI-assisted development, `mybatis-strict` fixes single-table operations to one consistent style and brings core database DDL constraints directly into Java source code. If a single-table query, write, or schema contract is wrong, it fails fast at compile time, startup, or in unit tests—so AI can read the conventions straight from code, produce higher-quality output, and cut down manual review effort.
+在 AI 协作开发场景下，`mybatis-strict` 将单表操作固定为统一的规范写法，并把数据库 DDL 的核心约束融进源码；单表写法或库表契约一旦出错，在编译、启动和单测阶段就会直接报错。这样 AI 看源码就能读懂约定，生成的代码质量更高，也能大幅减少人工 Review 的精力。
 
-- **Runtime Baseline**: JDK 17+ / MyBatis 3.6
-- **Integration**: Spring Boot 3.5 / 4.2 Starters recommended
-- **Database Support**: CI covers **MySQL 8.4** and **PostgreSQL 17**; **OceanBase 4.3.5** (MySQL mode) is verified separately, other wire-compatible engines reuse the matching dialect, and **H2** is supported for local unit tests
-- **License**: Apache License 2.0
-- **Documentation**: [https://subtrum.github.io/en/mybatis-strict/](https://subtrum.github.io/en/mybatis-strict/)
+- **运行基线**：JDK 17+ / MyBatis 3.6
+- **集成方式**：推荐 Spring Boot 3.5 / 4.2 Starter
+- **数据库支持**：CI 基线覆盖 **MySQL 8.4** 与 **PostgreSQL 17**；**OceanBase 4.3.5**（MySQL 模式）已实测通过，其他协议兼容数据库可复用对应方言，本地单测支持 **H2**
+- **开源协议**：Apache License 2.0
+- **在线文档**：[https://subtrum.github.io/mybatis-strict/](https://subtrum.github.io/mybatis-strict/)
 
-## Why Build This?
+## 设计初衷
 
-`mybatis-strict` was created to address four recurring problems in mainstream open-source persistence frameworks under team collaboration and AI-assisted development:
+做 `mybatis-strict`，源于目前主流开源持久层框架在真实团队协作与 AI 编程下反复暴露的 4 类问题：
 
-1. **Too many legal styles lead to rapid drift**: The same single-table query can be written with `@Select` annotations, XML, string-based wrappers, or chained wrappers; across developers and AI sessions, a single codebase quickly fragments.
-2. **No hard guardrails on high-risk operations**: Unbounded full-table scans, empty-filter updates/deletes, ignored affected row counts, and non-transactional writes all pass unit tests with three rows and fail only under production load.
-3. **Schema contracts stay hidden outside the source code**: Plain entity classes do not express `NOT NULL`, column widths, precision, DB defaults, or read-only columns—and partial-column queries still return half-populated entities—forcing humans and AI into walls of defensive null checks.
-4. **Code-to-database drift goes unnoticed until runtime**: Missing columns, narrower DB types, nullability mismatches, or forgotten partition keys never fail at startup and only surface in production when that query runs.
+1. **写法过于自由，风格极易分裂**：同一条单表查询可以写成 `@Select` 注解、XML、字符串 `QueryWrapper` 或链式 Wrapper；多人协作或 AI 换个会话上下文，仓库里很快混出多种风格。
+2. **高危操作缺少硬护栏，单测全绿、线上出事**：框架允许空条件拉全表、动态条件为空时全表改删、忽略写操作影响行数，也允许无事务“裸写”；问题在编译和单测阶段不报错，数据量一上来才在线上爆发。
+3. **库表约束不在源码里，AI 与人只能靠猜**：普通实体类不表达哪些列 `NOT NULL`、长度精度多少、哪些有数据库默认值或只读属性；部分列查询仍返回完整实体对象，导致业务代码堆满无意义的判空和防御性代码。
+4. **代码与真实库表脱节，变更全靠人工核对**：表列缺失、类型/容量变窄、可空性不一致或漏带分区键，应用启动时一概不报，只能等到线上真正走到那条 SQL 才炸。
 
-## Where the Strictness Lives
+## 严格在哪里
 
-`mybatis-strict` splits enforcement across **compile time, startup time, and runtime**: anything the compiler can block never waits for startup, and anything startup can verify never reaches production.
+`mybatis-strict` 把数据层规则拆进**编译期、启动期、运行期**三个阶段：能靠编译器拦住的绝不留到启动，能靠启动核验的绝不留到线上。
 
-### 1. Compile Time: Narrow APIs, Contracts in Code
+### 1. 编译期：收窄写法，把约束写进代码
 
-- **One minimal, canonical style**: Inserts and primary-key lookups go straight through `Mapper`; conditional operations use strongly typed Lambda `Wrapper` builders that block unconditioned table-wide updates/deletes and raw SQL string concatenation at compile time. Complex SQL belongs in Mapper XML (`@Select` / `@Update` SQL annotations are forbidden).
-- **Clear model and table boundaries**: Strict separation between full table entities (`Entity`), read-only projection rows (`Row`), and dynamic partial-column views (`Part<E>`), plus separate `IdMapper<E>` and `PartitionMapper<E, P>` hierarchies so partition keys are enforced in method signatures.
-- **Explicit schema and nullability contracts**: 9 typed `@Db*` column annotations encode types, lengths, precision, nullability, defaults, and read-only flags in Java source code; single-row lookups pair `@Nullable select*` with `@NotNull selectRequired*` so humans, IDEs, and AI read the exact contract.
+- **只留最小且唯一的写法**：新增和按主键查直接调 `Mapper`，条件构造统一用强类型 Lambda `Wrapper`，编译期挡掉无条件全表改删和原始 SQL 拼接；复杂 SQL 统一写到 Mapper XML（禁用 `@Select` / `@Update` 等 SQL 注解）。
+- **模型与表类型边界清晰**：严格区分单表完整实体（`Entity`）、只读行对象（`Row`）和动态部分列结果（`Part<E>`）；普通表与分区表分设 `IdMapper<E>` 与 `PartitionMapper<E, P>`，强制分区操作带上分区键。
+- **显式声明库表与空值契约**：9 个强类型 `@Db*` 注解直接声明列类型、长度、精度、可空性、默认值与只读属性；单查对称提供 `@Nullable select*` 与 `@NotNull selectRequired*`，让人、IDE 和 AI 直接读懂契约。
 
-### 2. Startup Time: Verify Code Contracts and Reconcile Live Schema
+### 2. 启动期：核验代码契约，并与真实库表对账
 
-- **Full static contract audit**: On startup, the framework checks every entity mapping, Mapper interface signature, parameter constraint, and XML binding, blocking invalid definitions immediately.
-- **Live database schema reconciliation**: Connects to the real database and compares metadata column by column—checking table/column existence, type and capacity compatibility, nullability, primary-key strategy, and DB defaults for `dbDefault` / `readOnly` columns before the app finishes booting.
+- **全量核验代码契约**：应用启动时统一检查实体映射、Mapper 接口定义、入参规则和 XML 绑定，违规定义直接阻断启动。
+- **直连数据库做 Schema 对账**：自动拉取真实数据库元数据，与代码里的实体定义逐列比对表列存在性、类型与容量兼容性、可空性、主键策略及 `dbDefault` / `readOnly` 对应库侧默认值，提前暴露代码和表结构不一致。
 
-### 3. Runtime: Hard Guardrails on Every Read and Write
+### 3. 运行期：守住每次读写的硬性底线
 
-- **Request bounds and sanity checks**: Rejects invalid inputs, inverted `BETWEEN` ranges, mismatched column operators, and oversized queries or batches before SQL runs (`list` caps at `2000`, single-batch key lookups and writes cap at `200`, larger batches explicitly use `*Split`). Reading an unselected column from `Part<E>` throws `[MS-Q-0007]`.
-- **Transactions, row-count assertions, and result validation**: Every write (including hand-written XML writes) requires an active caller transaction; built-in writes return `void` and assert exact JDBC affected row counts (`UnexpectedRowCountException` `[MS-R-0002]` on mismatch so the outer transaction rolls back). Rows returned by built-in queries are checked against Jakarta Validation annotations, and all framework exceptions carry structured `[MS-X-NNNN]` error codes.
+- **请求边界与防呆校验**：执行前自动拦截非法入参、倒置区间、不匹配的列操作以及超出上限的批量查询和写入（`list` 上限 `2000`，单批键查询与写入上限 `200`，大批量显式走 `*Split`）；读取 `Part<E>` 未选中字段直接抛 `[MS-Q-0007]`。
+- **事务、行数与结果校验**：所有写操作（含手写 XML 写操作）强制要求在调用方已开启的事务内执行；内置写操作全部返回 `void` 并强制核对 JDBC 影响行数，不符即抛 `UnexpectedRowCountException`（`[MS-R-0002]`）交由外层事务回滚；内置查询返回的数据行自动校验 Jakarta 约束，全部异常携带结构化错误码 `[MS-X-NNNN]`。
 
-## Support Matrix & Prerequisites
+## 支持范围与硬性前提
 
-`mybatis-strict` provides no configuration switches to disable its guardrails. If your existing schema or conventions conflict with the rules below, this library is not a fit (see [Support & Limitations](https://subtrum.github.io/en/mybatis-strict/why/boundaries) for full boundaries):
+`mybatis-strict` 不提供关闭默认校验的配置开关。如果现有库表或团队习惯与下列前提冲突，不建议强行接入（完整边界说明见 [支持与限制](https://subtrum.github.io/mybatis-strict/why/boundaries)）：
 
-| Database | Status | Notes |
+| 数据库 | 支持状态 | 说明 |
 | :--- | :---: | :--- |
-| MySQL | Native | CI covers 8.4 |
-| PostgreSQL | Native | CI covers 17 |
-| OceanBase (MySQL mode) | Protocol-Compatible | Verified on 4.3.5 (MySQL dialect; supports `PartitionMapper`) |
-| PolarDB / TiDB | Protocol-Compatible | Reuses matching MySQL / PostgreSQL dialect |
-| H2 | Native | Local unit tests only |
+| MySQL | 原生支持 | CI 覆盖 8.4 |
+| PostgreSQL | 原生支持 | CI 覆盖 17 |
+| OceanBase（MySQL 模式） | 协议兼容 | 实测覆盖 4.3.5（MySQL 方言，支持 `PartitionMapper` 分区表） |
+| PolarDB / TiDB | 协议兼容 | 复用对应 MySQL / PostgreSQL 方言 |
+| H2 | 原生支持 | 仅用于本地单元测试 |
 
-**Four non-negotiable prerequisites:**
+**四条不可关闭的工程前提：**
 
-1. **Ordered `Long` primary keys**: Built-in Snowflake IDs by default (replaceable via the `IdGenerator` SPI) or `IdStrategy.AUTO`. UUIDs, string keys, and arbitrary composite keys are unsupported (partitioned tables use `@DbPartitionKey` + `Long` ID).
-2. **`Wrapper` + XML only**: SQL annotations are rejected at startup and `ExecutorType.BATCH` is blocked at runtime. Do not mix plain MyBatis or MyBatis-Plus Mappers on the same `SqlSessionFactory`.
-3. **Caller-managed transactions & exact row counts**: No framework-managed commits/rollbacks, logical-delete plugins, tenant SQL rewriting, or dynamic multi-datasource routing.
-4. **Database reachability at startup**: Live schema reconciliation runs on boot; unreachable databases or incompatible schemas fail startup fast.
+1. **主键固定为有序 `Long`**：默认内置轻量雪花算法（支持通过 `IdGenerator` SPI 替换），可选 `IdStrategy.AUTO`；不支持 UUID、字符串主键或任意复合主键（分区表固定为 `@DbPartitionKey` + `Long` 主键）。
+2. **仅允许 `Wrapper` 与 XML**：启动期禁止 SQL 注解，运行期禁止 `ExecutorType.BATCH`；同一 `SqlSessionFactory` 不与普通 MyBatis / MyBatis-Plus Mapper 混用。
+3. **写操作强制事务与行数断言**：框架不托管事务，也不提供逻辑删除、多租户重写或动态多数据源路由。
+4. **启动期必须直连数据库**：库不可达或元数据不兼容直接阻断启动。
 
-## Quick Start (Spring Boot)
+## 快速上手（Spring Boot）
 
-### 1. Add Dependencies
+### 1. 引入依赖
 
-Import the BOM and pick the starter for your Spring Boot baseline (`mybatis-strict-spring-boot3-starter` for 3.5.x, `mybatis-strict-spring-boot4-starter` for 4.2.x):
+导入 BOM 并按 Spring Boot 版本选择对应 Starter（3.5.x 用 `mybatis-strict-spring-boot3-starter`，4.2.x 用 `mybatis-strict-spring-boot4-starter`）：
 
 ```xml
 <dependencyManagement>
@@ -89,19 +89,19 @@ Import the BOM and pick the starter for your Spring Boot baseline (`mybatis-stri
 </dependencies>
 ```
 
-### 2. Define Entities & Mappers
+### 2. 定义实体与 Mapper
 
 ```java
 @DbTable("users")
 public class UserEntity {
-    @DbId // Ordered Long PK, Snowflake by default; use @DbId(IdStrategy.AUTO) for DB auto-increment
+    @DbId // 有序 Long 主键，默认雪花算法；自增使用 @DbId(IdStrategy.AUTO)
     private Long id;
 
-    @DbString(value = 64, column = "display_name") // VARCHAR(64) with explicit column name; NOT NULL by default
-    @NotBlank // Checked automatically on rows returned by framework-generated queries
+    @DbString(value = 64, column = "display_name") // VARCHAR(64)，显式指定列名；默认 NOT NULL
+    @NotBlank // 框架生成的行查询返回时自动校验
     private String userName;
 
-    @DbInt(dbDefault = true) // INT, NOT NULL; null on insert emits SQL DEFAULT, setNull forbidden on update
+    @DbInt(dbDefault = true) // INT, NOT NULL；新增为 null 时走 SQL DEFAULT，更新禁止 setNull
     private Integer status;
 
     @DbDecimal(precision = 18, scale = 2, dbDefault = true)
@@ -110,19 +110,19 @@ public class UserEntity {
     @DbBool(dbDefault = true)
     private Boolean active;
 
-    @DbJson(nullable = true) // JSON/JSONB column, explicitly nullable
+    @DbJson(nullable = true) // JSON/JSONB 列，显式可空
     private String profileJson;
 
-    @DbTime(readOnly = true) // DB-generated read-only timestamp: must be null on insert, forbidden on update
+    @DbTime(readOnly = true) // 数据库生成只读时间：新增必为 null（自动省略），更新禁止修改
     private Instant createdAt;
-    // Accessible no-arg constructor + standard JavaBean getters and setters
+    // 无参构造 + 标准 JavaBean getter / setter
 }
 
 @Mapper
 public interface UserMapper extends IdMapper<UserEntity> {}
 ```
 
-For partitioned tables, annotate the partition key with `@DbPartitionKey` and extend `PartitionMapper<E, P>`:
+分区表实体加上 `@DbPartitionKey` 并继承 `PartitionMapper<E, P>`：
 
 ```java
 @DbTable("orders")
@@ -130,7 +130,7 @@ public class OrderEntity {
     @DbId
     private Long id;
 
-    @DbPartitionKey // Required non-null partition key; forbids dbDefault, readOnly, and updates
+    @DbPartitionKey // 必传非空分区键；禁止 dbDefault、readOnly 及更新
     @DbString(32)
     private String tenantId;
 
@@ -139,37 +139,37 @@ public class OrderEntity {
 
     @DbTime(readOnly = true)
     private Instant createdAt;
-    // Accessible no-arg constructor + standard JavaBean getters and setters
+    // 无参构造 + 标准 JavaBean getter / setter
 }
 
-@Mapper // Key lookups and deletes require both keys, e.g. selectById(tenantId, id)
+@Mapper // 按键查询/删除必须同时传入分区键与主键，如 selectById(tenantId, id)
 public interface OrderMapper extends PartitionMapper<OrderEntity, String> {}
 ```
 
-### 3. Core CRUD Examples
+### 3. 核心 CRUD 示例
 
 ```java
-// Single-row lookup: selectOneBy returns @Nullable; selectRequiredOneBy throws RecordNotFoundException [MS-R-0001]
+// 单查：selectOneBy 返回 @Nullable；selectRequiredOneBy 未命中抛 RecordNotFoundException [MS-R-0001]
 var userQuery = Wrapper.ofSelect(UserEntity.class)
     .eq(UserEntity::getId, id)
     .eq(UserEntity::getActive, true)
     .one();
 UserEntity user = userMapper.selectRequiredOneBy(userQuery);
 
-// Conditional list (explicit limit 1..2000; unfiltered non-partitioned scans require explicit .noWhere())
+// 条件列表（显式上限 1..2000；非分区表无条件查询需显式调 .noWhere()）
 var listQuery = Wrapper.ofSelect(UserEntity.class)
     .eq(UserEntity::getStatus, 1)
-    .likePrefix(UserEntity::getUserName, "sub") // Index-friendly prefix match only
+    .likePrefix(UserEntity::getUserName, "sub") // 仅开放走索引的前缀匹配
     .list(200, Sort.desc(UserEntity::getId));
 List<UserEntity> activeUsers = userMapper.selectListBy(listQuery);
 
-// Row projection + stable pagination (key tie-breakers appended automatically)
+// 只读行对象（Row）指定列查询 + 稳定分页（自动补齐主键防排序抖动）
 var pageQuery = Wrapper.ofSelect(UserEntity.class, UserSummaryRow.class)
     .eq(UserEntity::getStatus, 1)
     .page(Paging.of(1, 20), Sort.desc(UserEntity::getCreatedAt));
 Page<UserSummaryRow> page = userMapper.selectPageBy(pageQuery);
 
-// Dynamic partial projection: reading an unselected field throws [MS-Q-0007]
+// 动态部分列查询：读未选字段直接抛 [MS-Q-0007]
 var partQuery = Wrapper.ofPartSelect(UserEntity.class)
     .select(UserEntity::getUserName, UserEntity::getStatus)
     .eq(UserEntity::getId, id)
@@ -181,11 +181,11 @@ String userName = part.getRequired(UserEntity::getUserName);
 ```java
 @Transactional(rollbackFor = Exception.class)
 public void writeExample(UserEntity user, List<UserEntity> batch, Long id, Long inactiveUserId) {
-    // 1. Insert (id must be null before insert; use *Split for > 200 rows in one transaction)
+    // 1. 新增（id 插入前必为 null；超过 200 行的大批量用 *Split 同事务切片写入）
     userMapper.insert(user);
     userMapper.insertListSplit(batch);
 
-    // 2. Update (compile-time SET -> WHERE -> expect order; mismatch throws UnexpectedRowCountException [MS-R-0002])
+    // 2. 更新（编译期强制 SET -> WHERE -> expect 顺序；行数不符抛 UnexpectedRowCountException [MS-R-0002]）
     var updateOne = Wrapper.ofUpdate(UserEntity.class)
         .set(UserEntity::getStatus, 2)
         .set(UserEntity::getActive, true)
@@ -194,7 +194,7 @@ public void writeExample(UserEntity user, List<UserEntity> batch, Long id, Long 
         .expectOne();
     userMapper.updateBy(updateOne);
 
-    // 3. Key-bound delete (no unkeyed DeleteWrapper: key + DeleteCondition, or explicit .keyOnly())
+    // 3. 条件删除（无通用 DeleteWrapper：必传主键 + DeleteCondition，或显式 .keyOnly()）
     DeleteCondition<UserEntity> inactiveGuard = Wrapper.ofDelete(UserEntity.class)
         .eq(UserEntity::getActive, false)
         .build();
@@ -202,14 +202,14 @@ public void writeExample(UserEntity user, List<UserEntity> batch, Long id, Long 
 }
 ```
 
-> At the Mapper boundary, runtime contract exceptions are wrapped in `PersistenceException` by MyBatis and `MyBatisSystemException` by Spring. Use `StrictExceptions.find(ex, ...)` and `StrictExceptions.errorCode(ex)` to inspect the semantic exception and error code (see [docs/error-codes.md](docs/error-codes.md)).
+> 运行期异常在 Mapper 边界会被 MyBatis 包装为 `PersistenceException`、被 Spring 包装为 `MyBatisSystemException`，请使用 `StrictExceptions.find(ex, ...)` 与 `StrictExceptions.errorCode(ex)` 提取语义异常和错误码（完整码表见 [docs/error-codes.md](docs/error-codes.md)）。
 
-### 4. Run the Sample App
+### 4. 运行完整示例工程
 
-This repository includes a runnable Spring Boot 4 sample module [mybatis-strict-sample](mybatis-strict-sample) (requires JDK 17+ and Maven 3.9+):
+主仓库内置了 Spring Boot 4 示例模块 [mybatis-strict-sample](mybatis-strict-sample)（需 JDK 17+ 与 Maven 3.9+）：
 
-1. Initialize the tables using `mybatis-strict-sample/src/main/resources/schema-mysql.sql` (or `schema-postgresql.sql`).
-2. Package and run from the repository root:
+1. 在目标库中执行 `mybatis-strict-sample/src/main/resources/schema-mysql.sql`（或 `schema-postgresql.sql`）。
+2. 在仓库根目录打包并运行：
 
 ```sh
 mvn -pl mybatis-strict-sample -am package -DskipTests
@@ -220,31 +220,31 @@ STRICT_JDBC_PASSWORD='your_password' \
 java -jar mybatis-strict-sample/target/mybatis-strict-sample-0.1.0.jar
 ```
 
-## AI Integration & Documentation
+## AI 协作与文档导航
 
-### Install the Official Skill
+### 一键安装官方 Skill
 
-When using Cursor, Claude Code, Codex, or other AI coding agents, install the official skill (or feed [llms.txt](llms.txt) directly):
+在业务项目中使用 Cursor、Claude Code、Codex 等 AI 工具时，可直接安装官方 Skill（或提供根目录的 [llms.txt](llms.txt)）：
 
 ```sh
 npx skills add subtrum/mybatis-strict
 npx skills update
 ```
 
-### Further Reading
+### 深入阅读
 
-- **Documentation Site**: [Overview](https://subtrum.github.io/en/mybatis-strict/) · [Spring Boot Quick Start](https://subtrum.github.io/en/mybatis-strict/getting-started/spring-boot) · [Entities](https://subtrum.github.io/en/mybatis-strict/guide/entity-annotations) · [Wrapper & Projections](https://subtrum.github.io/en/mybatis-strict/guide/query-and-projection) · [Partitioned Tables](https://subtrum.github.io/en/mybatis-strict/guide/partition-table) · [Error Codes](https://subtrum.github.io/en/mybatis-strict/reference/error-codes) · [AI Collaboration](https://subtrum.github.io/en/mybatis-strict/ai/overview)
-- **Repository Specs (zh-CN)**: [Contract](docs/contract.md) · [Architecture](docs/architecture.md) · [Error Codes](docs/error-codes.md) · [Testing](docs/testing.md)
+- **官方文档站**：[项目总览](https://subtrum.github.io/mybatis-strict/) · [Spring Boot 快速开始](https://subtrum.github.io/mybatis-strict/getting-started/spring-boot) · [实体与注解](https://subtrum.github.io/mybatis-strict/guide/entity-annotations) · [Wrapper 用法](https://subtrum.github.io/mybatis-strict/guide/query-and-projection) · [Mapper 与分区表](https://subtrum.github.io/mybatis-strict/guide/partition-table) · [错误码与排错](https://subtrum.github.io/mybatis-strict/reference/error-codes) · [AI 协作开发](https://subtrum.github.io/mybatis-strict/ai/overview)
+- **仓内规范文档**：[完整契约](docs/contract.md) · [分层架构](docs/architecture.md) · [错误码表](docs/error-codes.md) · [测试指南](docs/testing.md)
 
-## Building & License
+## 本地构建与开源协议
 
-Runtime baseline is **JDK 17+**. Full builds (including Spotless formatting checks) require **JDK 21+** and **Maven 3.9+**.
+运行基线为 **JDK 17+**；完整构建（含 Spotless 格式化检查）需要 **JDK 21+** 与 **Maven 3.9+**。
 
 ```sh
-# Fast in-memory H2 contract suite (no external database required)
+# 内存 H2 快速契约测试套（无需外部数据库）
 mvn test -Pfast-tests
 ```
 
-For contributing, see [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+参与贡献请参考 [AGENTS.md](AGENTS.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+本项目基于 Apache License 2.0 开源，详见 [LICENSE](LICENSE)。

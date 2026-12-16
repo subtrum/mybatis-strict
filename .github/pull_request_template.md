@@ -4,7 +4,7 @@
 
 ## Contract & Governance Impact
 
-- [ ] No public contract changes, or `docs/contract.md`, `docs/error-codes.md`, `llms.txt`, `skills/mybatis-strict/SKILL.md`, `README.md`, and `README.zh-CN.md` have all been synchronized
+- [ ] No public contract changes, or `docs/contract.md`, `docs/error-codes.md`, `llms.txt`, `skills/mybatis-strict/SKILL.md`, `README.md`, and `README.en.md` have all been synchronized
 - [ ] `mybatis-strict-core` remains free of Spring and heavy third-party dependencies
 - [ ] Interfaces declare pure contracts only (no `default` methods); no ternary operators (`? :`) introduced
 

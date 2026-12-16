@@ -62,7 +62,7 @@ bash scripts/test.sh clean -Pboot3-tests
 
 1. Fork the repository and create a branch from `main`.
 2. Add or update unit/contract tests covering your change.
-3. If any public contract or error code changes, synchronize `docs/contract.md`, `docs/error-codes.md`, `llms.txt`, `skills/mybatis-strict/SKILL.md`, `README.md`, and `README.zh-CN.md`.
+3. If any public contract or error code changes, synchronize `docs/contract.md`, `docs/error-codes.md`, `llms.txt`, `skills/mybatis-strict/SKILL.md`, `README.md`, and `README.en.md`.
 4. Ensure `mvn validate` and both Boot 4 and Boot 3 test suites pass.
 5. Open a pull request describing the motivation, behavior change, and verification steps.
 

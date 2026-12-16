@@ -115,7 +115,7 @@ public class DocumentationIntegrityTest {
         List<Path> files = new ArrayList<>();
         for (String name : List.of(
                 "README.md",
-                "README.zh-CN.md",
+                "README.en.md",
                 "AGENTS.md",
                 "CONTRIBUTING.md",
                 "CHANGELOG.md",
