@@ -1,0 +1,46 @@
+name: Mirror to Gitee
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitee
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Sync main and tags to Gitee
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fetch main branch and tags
+        run: git fetch --prune origin main +refs/tags/*:refs/tags/*
+
+      - name: Push main and tags to Gitee
+        env:
+          GITEE_SSH_PRIVATE_KEY: ${{ secrets.GITEE_SSH_PRIVATE_KEY }}
+          GITEE_REPO_URL: git@gitee.com:subtrum/mybatis-strict.git
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GITEE_SSH_PRIVATE_KEY}" ]]; then
+            echo "::error::Missing repository secret: GITEE_SSH_PRIVATE_KEY"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${GITEE_SSH_PRIVATE_KEY}" > ~/.ssh/id_gitee
+          chmod 600 ~/.ssh/id_gitee
+          ssh-keyscan -t ed25519,rsa gitee.com >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_gitee -o IdentitiesOnly=yes"
+          git push --force "${GITEE_REPO_URL}" refs/remotes/origin/main:refs/heads/main
+          git push --force --tags "${GITEE_REPO_URL}"
