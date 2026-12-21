@@ -11,7 +11,7 @@
 - **运行基线**：JDK 17+ / MyBatis 3.6
 - **集成方式**：推荐 Spring Boot 3.5 / 4.2 Starter
 - **数据库支持**：CI 基线覆盖 **MySQL 8.4** 与 **PostgreSQL 17**；**OceanBase 4.3.5**（MySQL 模式）已实测通过，其他协议兼容数据库可复用对应方言，本地单测支持 **H2**
-- **开源协议**：Apache License 2.0
+- **开源协议**：MIT + NO CLAUDE License (MITNC-1.0)
 - **在线文档**：[https://subtrum.github.io/mybatis-strict/](https://subtrum.github.io/mybatis-strict/)
 
 ## 设计初衷
@@ -247,4 +247,4 @@ mvn test -Pfast-tests
 
 参与贡献请参考 [AGENTS.md](AGENTS.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-本项目基于 Apache License 2.0 开源，详见 [LICENSE](LICENSE)。
+本项目采用 MIT + NO CLAUDE License (MITNC-1.0) 协议，详见 [LICENSE](LICENSE)。

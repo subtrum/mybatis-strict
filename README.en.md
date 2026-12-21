@@ -11,7 +11,7 @@ For AI-assisted development, `mybatis-strict` fixes single-table operations to o
 - **Runtime Baseline**: JDK 17+ / MyBatis 3.6
 - **Integration**: Spring Boot 3.5 / 4.2 Starters recommended
 - **Database Support**: CI covers **MySQL 8.4** and **PostgreSQL 17**; **OceanBase 4.3.5** (MySQL mode) is verified separately, other wire-compatible engines reuse the matching dialect, and **H2** is supported for local unit tests
-- **License**: Apache License 2.0
+- **License**: MIT + NO CLAUDE License (MITNC-1.0)
 - **Documentation**: [https://subtrum.github.io/en/mybatis-strict/](https://subtrum.github.io/en/mybatis-strict/)
 
 ## Why Build This?
@@ -247,4 +247,4 @@ mvn test -Pfast-tests
 
 For contributing, see [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+Licensed under the MIT + NO CLAUDE License (MITNC-1.0). See [LICENSE](LICENSE).
